@@ -5,9 +5,6 @@
 ### Health
 GET {{SupportApi}}/
 
-### Database health
-GET {{SupportApi}}/health/database
-
 ### List tickets
 GET {{SupportApi}}/tickets?page=1&pageSize=20
 
@@ -34,9 +31,6 @@ GET {{SupportApi}}/users/{{RequesterId}}/tickets
 
 ### Read ticket history
 GET {{SupportApi}}/tickets/{{TicketId}}/history
-
-### Restart the API, then resend this request to confirm persistence
-GET {{SupportApi}}/tickets/{{TicketId}}
 
 ### Change status; use the current ticket version
 PATCH {{SupportApi}}/tickets/{{TicketId}}/status
