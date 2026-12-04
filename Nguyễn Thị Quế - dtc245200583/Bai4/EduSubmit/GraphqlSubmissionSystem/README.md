@@ -128,3 +128,17 @@ Each result below was sent to the running API at `http://localhost:5000`.
 
 The request bodies for these cases, along with the REST and two valid GraphQL
 requests, are in [requests.http](./requests.http).
+
+## Run-result screenshots
+
+These screenshots were rendered from the actual .NET 8 build, HTTP responses,
+client output, and eight live break-test results.
+
+1. Build: ![Step 1 - build succeeded](./evidence/step-01-build.png)
+2. Sample assignments: ![Step 2 - REST assignment data](./evidence/step-02-data.png)
+3. API endpoints: ![Step 3 - endpoint response](./evidence/step-03-endpoint.png)
+4. Field validation: ![Step 4 - unsupported field error](./evidence/step-04-validation.png)
+5. Computed resolver: ![Step 5 - submission counts](./evidence/step-05-resolver.png)
+6. Console client: ![Step 6 - three GraphQL queries](./evidence/step-06-client.png)
+7. Byte comparison: ![Step 7 - REST and GraphQL response sizes](./evidence/step-07-bytes.png)
+8. Break tests: ![Step 8 - all eight cases passed](./evidence/step-08-break-tests.png)
