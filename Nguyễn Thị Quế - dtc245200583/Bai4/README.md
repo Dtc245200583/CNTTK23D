@@ -90,3 +90,8 @@ checks. The client image contains the three required query results.
 6. Resolver field shaping: ![Bước 6 - chỉ trả trường được yêu cầu](./evidence/step-06-shaping.png)
 7. GraphQL error response: ![Bước 7 - lỗi truy vấn](./evidence/step-07-response.png)
 8. Console client: ![Bước 8 - ba truy vấn](./evidence/step-08-client.png)
+
+## EduSubmit GraphQL
+
+The separate EduSubmit implementation required for Part 3 is in
+[EduSubmit/GraphqlSubmissionSystem](./EduSubmit/GraphqlSubmissionSystem/README.md).
