@@ -1,6 +1,7 @@
 using ConferenceTickets;
 using Grpc.Core;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
+using RabbitMQ.Client;
 using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,17 +15,28 @@ app.Run();
 
 public sealed class TicketServiceImpl : TicketService.TicketServiceBase
 {
-    public override Task<TicketReply> RequestTickets(TicketRequest request, ServerCallContext context)
+    private const string QueueName = "conference.tickets";
+
+    public override async Task<TicketReply> RequestTickets(TicketRequest request, ServerCallContext context)
     {
         if (string.IsNullOrWhiteSpace(request.OrganizationName) || request.TicketCount < 1)
             throw new RpcException(new Status(StatusCode.InvalidArgument,
                 "Organization name is required and ticket count must be greater than zero."));
 
         var ticketCode = $"CONF-{Guid.NewGuid():N}";
-        var payload = JsonSerializer.Serialize(new TicketMessage(
+        var payload = JsonSerializer.SerializeToUtf8Bytes(new TicketMessage(
             ticketCode, request.OrganizationName.Trim(), request.TicketCount));
-        _ = payload;
-        return Task.FromResult(new TicketReply { TicketCode = ticketCode });
+
+        var factory = new ConnectionFactory { HostName = "localhost" };
+        await using var connection = await factory.CreateConnectionAsync(context.CancellationToken);
+        await using var channel = await connection.CreateChannelAsync(cancellationToken: context.CancellationToken);
+        await channel.QueueDeclareAsync(queue: QueueName, durable: true, exclusive: false, autoDelete: false,
+            cancellationToken: context.CancellationToken);
+        await channel.BasicPublishAsync(exchange: "", routingKey: QueueName, mandatory: true,
+            basicProperties: new BasicProperties { ContentType = "application/json" }, body: payload,
+            cancellationToken: context.CancellationToken);
+
+        return new TicketReply { TicketCode = ticketCode };
     }
 
     private sealed record TicketMessage(string TicketCode, string OrganizationName, int TicketCount);
