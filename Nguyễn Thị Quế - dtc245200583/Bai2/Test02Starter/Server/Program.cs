@@ -1,4 +1,5 @@
 using ConferenceTickets;
+using Grpc.Core;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +13,11 @@ app.Run();
 
 public sealed class TicketServiceImpl : TicketService.TicketServiceBase
 {
-    public override Task<TicketReply> RequestTickets(TicketRequest request, Grpc.Core.ServerCallContext context)
-        => Task.FromResult(new TicketReply());
+    public override Task<TicketReply> RequestTickets(TicketRequest request, ServerCallContext context)
+    {
+        if (string.IsNullOrWhiteSpace(request.OrganizationName) || request.TicketCount < 1)
+            throw new RpcException(new Status(StatusCode.InvalidArgument,
+                "Organization name is required and ticket count must be greater than zero."));
+        return Task.FromResult(new TicketReply());
+    }
 }
