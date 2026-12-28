@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using RabbitMQ.Client;
@@ -21,13 +22,17 @@ public sealed class TicketWorker : BackgroundService
             cancellationToken: stoppingToken);
 
         var consumer = new AsyncEventingBasicConsumer(channel);
-        consumer.ReceivedAsync += (_, _) =>
+        consumer.ReceivedAsync += (_, delivery) =>
         {
-            Console.WriteLine("Ticket message received.");
+            var ticket = JsonSerializer.Deserialize<TicketMessage>(delivery.Body.Span)
+                ?? throw new JsonException("Ticket message is empty.");
+            Console.WriteLine($"Ticket code: {ticket.TicketCode} | Organization: {ticket.OrganizationName} | Tickets: {ticket.TicketCount}");
             return Task.CompletedTask;
         };
         await channel.BasicConsumeAsync(queue: QueueName, autoAck: true, consumer: consumer,
             cancellationToken: stoppingToken);
         await Task.Delay(Timeout.Infinite, stoppingToken);
     }
+
+    private sealed record TicketMessage(string TicketCode, string OrganizationName, int TicketCount);
 }
