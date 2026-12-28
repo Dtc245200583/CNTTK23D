@@ -1,6 +1,7 @@
 using ConferenceTickets;
 using Grpc.Core;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options =>
@@ -18,6 +19,13 @@ public sealed class TicketServiceImpl : TicketService.TicketServiceBase
         if (string.IsNullOrWhiteSpace(request.OrganizationName) || request.TicketCount < 1)
             throw new RpcException(new Status(StatusCode.InvalidArgument,
                 "Organization name is required and ticket count must be greater than zero."));
-        return Task.FromResult(new TicketReply());
+
+        var ticketCode = $"CONF-{Guid.NewGuid():N}";
+        var payload = JsonSerializer.Serialize(new TicketMessage(
+            ticketCode, request.OrganizationName.Trim(), request.TicketCount));
+        _ = payload;
+        return Task.FromResult(new TicketReply { TicketCode = ticketCode });
     }
+
+    private sealed record TicketMessage(string TicketCode, string OrganizationName, int TicketCount);
 }
